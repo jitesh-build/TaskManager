@@ -608,27 +608,27 @@ function Settings() {
   //     }
   //   };
 
-  const handlePromoteUser = async (id: string, currentRole: string) => {
-    const isPromoting = currentRole !== "Admin";
-    const action = isPromoting ? "Promote to Admin" : "Demote to Employee";
+  // const handlePromoteUser = async (id: string, currentRole: string) => {
+  //   const isPromoting = currentRole !== "Admin";
+  //   const action = isPromoting ? "Promote to Admin" : "Demote to Employee";
 
-    const confirm = window.confirm(`${action}?`);
-    if (!confirm) return;
+  //   const confirm = window.confirm(`${action}?`);
+  //   if (!confirm) return;
 
-    const newRole = isPromoting ? "Admin" : "Employee";
+  //   const newRole = isPromoting ? "Admin" : "Employee";
 
-    toast.promise(
-      (async () => {
-        await api.updateUserRole(id, newRole);
-        await queryClient.invalidateQueries({ queryKey: ["users"] });
-      })(),
-      {
-        loading: "Updating permissions...",
-        success: `User ${isPromoting ? "Promoted" : "Demoted"}`,
-        error: "Failed to change role",
-      },
-    );
-  };
+  //   toast.promise(
+  //     (async () => {
+  //       await api.updateUserRole(id, newRole);
+  //       await queryClient.invalidateQueries({ queryKey: ["users"] });
+  //     })(),
+  //     {
+  //       loading: "Updating permissions...",
+  //       success: `User ${isPromoting ? "Promoted" : "Demoted"}`,
+  //       error: "Failed to change role",
+  //     },
+  //   );
+  // };
 
   const getDesignationsForRole = (roleName: string) => {
     if (!settings?.designations || !roleName) return [];
