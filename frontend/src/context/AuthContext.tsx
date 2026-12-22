@@ -6,6 +6,7 @@ import {
   useCallback,
   type ReactNode 
 } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { api } from "../services/api";
 
 interface User {
@@ -40,6 +41,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [username, setUsername] = useState("Guest");
   const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
 
   // --- CORE SESSION FETCHER ---
   // useCallback so it's stable — safe to use as a dependency
@@ -58,6 +60,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   // On mount — check if user is already logged in
   useEffect(() => {
     const init = async () => {
+      localStorage.removeItem('authToken'); // left over from the old token storage
       await fetchSession();
       setLoading(false);
     };
@@ -68,10 +71,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const login = async (credentials: any) => {
     const response = await api.login(credentials);
 
-    const token = response.token;
-    if (token) {
-      localStorage.setItem('authToken', token);
-    }
+    queryClient.clear(); // drop anything cached for a previous account
 
     const userData = response.user || response;
     setUser(userData);
@@ -82,9 +82,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const register = async (data: any) => {
     const response = await api.register(data);
 
-    if (response.token) {
-      localStorage.setItem('authToken', response.token);
-    }
+    queryClient.clear();
 
     const userData = response.user || response;
     setUser(userData);
@@ -98,9 +96,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     } catch {
       console.warn("Logout API failed, clearing local state anyway");
     }
-    localStorage.removeItem('authToken');
     setUser(null);
     setUsername("Guest");
+    queryClient.clear();
   };
 
   // --- REFRESH SESSION ---

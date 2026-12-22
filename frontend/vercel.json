@@ -1,5 +1,6 @@
 {
   "rewrites": [
+    { "source": "/api/:path*", "destination": "https://task-manager-backend-xnq2.onrender.com/api/:path*" },
     {
       "source": "/(.*)",
       "destination": "/index.html"

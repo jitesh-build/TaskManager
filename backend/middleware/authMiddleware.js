@@ -3,19 +3,8 @@ const User = require('../models/User');
 
 const protect = async (req, res, next) => {
   try {
-    let token;
-
-
-    if (req.cookies.token) {
-      token = req.cookies.token;
-    }
-    else if (
-      req.headers.authorization &&
-      req.headers.authorization.startsWith('Bearer')
-    ) {
-      // Format: "Bearer <token>" -> split by space and take index 1
-      token = req.headers.authorization.split(' ')[1];
-    }
+    // The httpOnly cookie is the only accepted session credential
+    const token = req.cookies.token;
 
     if (!token) {
       return res.status(401).json({ message: 'Not authorized, no token' });
@@ -23,6 +12,11 @@ const protect = async (req, res, next) => {
 
     // Verify token
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+    // A socket token is not a session token
+    if (decoded.purpose) {
+      return res.status(401).json({ message: 'Not authorized, token failed' });
+    }
 
     // Find user and attach to request object
     req.user = await User.findById(decoded.id).select('-password');
